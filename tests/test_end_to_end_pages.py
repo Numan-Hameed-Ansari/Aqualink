@@ -126,3 +126,21 @@ def test_dashboard_district_filter_isolates_data(e2e_client) -> None:
     assert all(m["city"] == "Kolkata" for m in kol["map_markers"])
     assert all(t["city"] == "Kolkata" for t in kol["historical_trends"])
     assert all(a["city"] == "Kolkata" for a in kol["active_alerts"])
+
+
+def test_ai_intelligence_river_and_relocation_endpoints(e2e_client) -> None:
+    page = e2e_client.get("/ai-intelligence")
+    assert page.status_code == 200
+    assert "River-Basin Intelligence" in page.get_data(as_text=True)
+
+    river = e2e_client.get("/api/ai/river").get_json()
+    assert len(river["nodes"]) == 6
+    assert any(n["provenance"] == "AI Spatial Interpolation" for n in river["nodes"])
+
+    reloc = e2e_client.get("/api/ai/relocation?origin_id=1&dest_id=6").get_json()
+    assert len(reloc["dimensions"]) == 4
+    assert len(reloc["guidance"]) >= 1
+
+    hw = e2e_client.get("/hardware")
+    assert hw.status_code == 200
+    assert "Multi-Parameter Water Quality Sonde" in hw.get_data(as_text=True)

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}AI Intelligence — AQUA LINK{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div>
+      <span class="eyebrow">Dual AI Intelligence Modules</span>
+      <h1>Live River Intelligence &amp; Relocation Water-Impact Predictor</h1>
+      <p class="muted-small">{{ disclaimer }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="container dashboard-body">
+  <!-- AI Feature 1: Live River Tracking & Water Quality Intelligence -->
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>AI Feature 1: River-Basin Intelligence</h2>
+        <p class="muted-small" id="river-subtitle">Loading river basin nodes, AI-interpolated stretches, and anomaly alerts...</p>
+      </div>
+      <div class="export-actions" style="align-items: center;">
+        <label class="inline-select">
+          <span>River:</span>
+          <select id="river-select" aria-label="Select River Basin">
+            <option value="Damodar">Damodar River</option>
+            <option value="Hooghly">Hooghly (Ganga) River</option>
+            <option value="Rupnarayan">Rupnarayan River</option>
+          </select>
+        </label>
+        <div class="legend-inline">
+          <span class="dot dot-acceptable">Acceptable</span>
+          <span class="dot dot-permissible">Permissible</span>
+          <span class="dot dot-breach">Breach / Spike</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col-grid">
+      <div id="river-map" class="map-container" role="region" aria-label="Damodar River basin map"></div>
+      <div>
+        <h3>Pollution Spike &amp; Anomaly Alerts</h3>
+        <div id="river-anomalies" class="alerts-list" style="margin-top: 0.65rem;">
+          <p class="muted-small">Loading river anomalies...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap mt-md">
+      <h3>River Course Nodes (Origin &rarr; Confluence)</h3>
+      <table class="data-table" id="river-nodes-table">
+        <thead>
+          <tr>
+            <th>Node</th>
+            <th>km</th>
+            <th>Provenance</th>
+            <th>pH</th>
+            <th>TDS</th>
+            <th>Hardness</th>
+            <th>Turbidity</th>
+            <th>Fluoride</th>
+            <th>BIS Status</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- AI Feature 2: Relocation Water-Impact & Adaptation Predictor -->
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>AI Feature 2: Relocation Water-Impact &amp; Adaptation Predictor</h2>
+        <p class="muted-small">Compare origin vs. destination water chemistry (Δ) and view community-informed adaptation indicators—never medical diagnoses.</p>
+      </div>
+    </div>
+
+    <div class="form-row three-col-inputs">
+      <div class="form-group">
+        <label for="origin-select">Current Location (From)</label>
+        <select id="origin-select"></select>
+      </div>
+      <div class="form-group">
+        <label for="dest-select">Destination Location (To)</label>
+        <select id="dest-select"></select>
+      </div>
+      <div class="form-group" style="justify-content: flex-end;">
+        <button type="button" id="predict-relocation-btn" class="btn btn-primary">Predict Water Impact</button>
+      </div>
+    </div>
+
+    <div class="two-col-grid mt-md">
+      <div>
+        <h3>Origin vs. Destination Chemistry</h3>
+        <div id="chart-relocation" class="chart-box chart-box-sm"></div>
+      </div>
+      <div>
+        <h3>Predicted Adaptation Dimensions</h3>
+        <div class="table-wrap">
+          <table class="data-table" id="relocation-dimensions-table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Index / Output</th>
+                <th>Primary Drivers</th>
+                <th>Explanation</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-box mt-md" id="relocation-guidance-box">
+      <strong>Actionable Adaptation Guidance:</strong>
+      <ul id="relocation-guidance-list" style="margin: 0.4rem 0 0; padding-left: 1.2rem;"></ul>
+    </div>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/ai_intelligence.js') }}"></script>
+{% endblock %}

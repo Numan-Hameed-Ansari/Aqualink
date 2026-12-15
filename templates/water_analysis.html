@@ -16,7 +16,7 @@
 </section>
 
 <section class="container dashboard-body">
-  <div class="two-col-grid">
+  <div class="two-col-grid equal-height-panels">
     <!-- Token-protected sample submission -->
     <article class="panel">
       <div class="panel-header">
@@ -161,6 +161,13 @@
         </thead>
         <tbody></tbody>
       </table>
+    </div>
+    <div class="panel-header mt-md" id="samples-pagination" style="margin-bottom: 0;">
+      <span class="muted-small" id="pagination-info">Page 1 of 1</span>
+      <div class="export-actions">
+        <button type="button" id="prev-page-btn" class="btn btn-outline btn-sm">Previous</button>
+        <button type="button" id="next-page-btn" class="btn btn-outline btn-sm">Next</button>
+      </div>
     </div>
   </article>
 </section>

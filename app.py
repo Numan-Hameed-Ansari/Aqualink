@@ -30,9 +30,11 @@ from analysis import (
     BIS_STANDARDS,
     NON_DIAGNOSTIC_DISCLAIMER,
     TESTED_SCOPE_LABEL,
+    compute_relocation_impact,
     compute_survey_analytics,
     evaluate_sample,
     get_dashboard_payload,
+    get_river_intelligence_payload,
     render_chart_png,
 )
 from database import (
@@ -198,6 +200,14 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
     def page_survey() -> str:
         return render_template("survey.html", active_page="survey")
 
+    @app.get("/ai-intelligence")
+    def page_ai_intelligence() -> str:
+        return render_template("ai_intelligence.html", active_page="ai_intelligence")
+
+    @app.get("/hardware")
+    def page_hardware() -> str:
+        return render_template("hardware.html", active_page="hardware")
+
     # ------------------------------------------------------------------
     # REST API Routes
     # ------------------------------------------------------------------
@@ -244,6 +254,26 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
         conn = _db()
         city = (request.args.get("city") or "").strip() or None
         return jsonify(get_dashboard_payload(conn, city=city))
+
+    @app.get("/api/ai/river")
+    @rate_limit("read")
+    def api_ai_river() -> Response:
+        conn = _db()
+        river = (request.args.get("river") or "Damodar").strip()
+        return jsonify(get_river_intelligence_payload(conn, river_key=river))
+
+    @app.get("/api/ai/relocation")
+    @rate_limit("read")
+    def api_ai_relocation() -> tuple[Response, int] | Response:
+        conn = _db()
+        origin_id = request.args.get("origin_id", type=int)
+        dest_id = request.args.get("dest_id", type=int)
+        if not origin_id or not dest_id:
+            return jsonify({"error": "Both origin_id and dest_id are required."}), 400
+        try:
+            return jsonify(compute_relocation_impact(conn, origin_id, dest_id))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 404
 
     @app.get("/api/samples")
     @rate_limit("read")

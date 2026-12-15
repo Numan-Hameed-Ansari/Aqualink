@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}3D Hardware Sonde — AQUA LINK{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div>
+      <span class="eyebrow">Optional Hardware Prototype</span>
+      <h1>AQUA LINK Multi-Parameter Water Quality Sonde (3D)</h1>
+      <p class="muted-small">Drag to rotate, scroll to zoom, and click any labelled sensor rod or housing part to inspect its specifications.</p>
+    </div>
+    <div class="export-actions">
+      <button type="button" id="sonde-rotate-btn" class="btn btn-outline btn-sm">Pause Auto-Rotate</button>
+      <button type="button" id="sonde-reset-btn" class="btn btn-outline btn-sm">Reset View</button>
+    </div>
+  </div>
+</section>
+
+<section class="container dashboard-body">
+  <div class="two-col-grid equal-height-panels">
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Interactive 3D Assembly</h2>
+          <p class="muted-small">7-rod submersible probe head, white protective bulkhead, and waterproof main housing</p>
+        </div>
+      </div>
+      <div id="sonde-3d-container" style="width: 100%; height: 460px; border-radius: 10px; overflow: hidden; background: #04070d; border: 1px solid var(--border); cursor: grab;"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Labelled Component Details</h2>
+          <p class="muted-small">Select a part in 3D or click a label below</p>
+        </div>
+      </div>
+      <div class="cta-row" id="sonde-part-buttons" style="margin-bottom: 1rem;"></div>
+      <div id="sonde-detail-box" class="diagnostic-content">
+        <p class="muted-small">Click any labelled part to view its specifications.</p>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js" crossorigin=""></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/hardware.js') }}"></script>
+{% endblock %}

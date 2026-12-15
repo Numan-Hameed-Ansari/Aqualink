@@ -5,6 +5,8 @@
 
 let metaConfig = null;
 let currentSamples = [];
+let currentPage = 1;
+const PAGE_SIZE = 10;
 
 function buildParameterInputs(bisStandards, provenanceOptions) {
   const grid = document.getElementById("param-input-grid");
@@ -160,12 +162,34 @@ function renderSampleChart(samples, paramKey) {
 function renderHistoryTable(samples) {
   const tbody = document.querySelector("#samples-history-table tbody");
   const countEl = document.getElementById("sample-count-label");
+  const pageInfoEl = document.getElementById("pagination-info");
+  const prevBtn = document.getElementById("prev-page-btn");
+  const nextBtn = document.getElementById("next-page-btn");
+
+  const total = samples.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+
+  const startIdx = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = samples.slice(startIdx, startIdx + PAGE_SIZE);
+
   if (countEl) {
-    countEl.textContent = `Showing ${samples.length} evaluated water sample(s) (based on tested parameters only).`;
+    if (total === 0) {
+      countEl.textContent = "Showing 0 evaluated water sample(s) (based on tested parameters only).";
+    } else {
+      countEl.textContent = `Showing ${startIdx + 1}–${startIdx + pageRows.length} of ${total} evaluated water sample(s) (based on tested parameters only).`;
+    }
   }
+  if (pageInfoEl) {
+    pageInfoEl.textContent = `Page ${currentPage} of ${totalPages}`;
+  }
+  if (prevBtn) prevBtn.disabled = currentPage <= 1;
+  if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
   if (!tbody) return;
 
-  if (!samples.length) {
+  if (!pageRows.length) {
     tbody.innerHTML = `<tr><td colspan="12" class="muted-cell">No matching water samples found.</td></tr>`;
     return;
   }
@@ -175,7 +199,7 @@ function renderHistoryTable(samples) {
     return p && p.value !== null ? escapeHtml(p.value) : `<span class="muted-small">Not Tested</span>`;
   };
 
-  tbody.innerHTML = samples
+  tbody.innerHTML = pageRows
     .map((s) => {
       const origin = s.is_synthetic ? `<span class="badge badge-demo">Demo</span>` : `<span class="badge badge-live">Live</span>`;
       return `
@@ -212,6 +236,7 @@ function renderHistoryTable(samples) {
 }
 
 async function fetchSamplesAndRender() {
+  currentPage = 1;
   const params = new URLSearchParams();
   const q = document.getElementById("filter-search")?.value.trim() || "";
   const city = document.getElementById("filter-city")?.value || "";
@@ -274,6 +299,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       const el = document.getElementById(id);
       if (el) el.addEventListener("input", fetchSamplesAndRender);
     });
+
+    const prevBtn = document.getElementById("prev-page-btn");
+    const nextBtn = document.getElementById("next-page-btn");
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        if (currentPage > 1) {
+          currentPage -= 1;
+          renderHistoryTable(currentSamples);
+        }
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        const totalPages = Math.max(1, Math.ceil(currentSamples.length / PAGE_SIZE));
+        if (currentPage < totalPages) {
+          currentPage += 1;
+          renderHistoryTable(currentSamples);
+        }
+      });
+    }
 
     const chartSelect = document.getElementById("sample-chart-param");
     if (chartSelect) {

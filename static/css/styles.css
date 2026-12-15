@@ -566,6 +566,23 @@ a:hover {
   align-items: start;
 }
 
+.two-col-grid.equal-height-panels {
+  align-items: stretch;
+}
+
+.equal-height-panels > .panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.diagnostic-content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  max-height: 760px;
+  padding-right: 0.25rem;
+}
+
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);

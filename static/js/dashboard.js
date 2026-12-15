@@ -88,61 +88,51 @@ function renderAlerts(alerts) {
     .join("");
 }
 
-function renderLocationComparisonChart(locations) {
+function renderLocationComparisonChart(locations, metricKey = "mean_tds") {
   const el = document.getElementById("chart-location-comparison");
   if (!el || typeof Plotly === "undefined") return;
 
+  const meta = {
+    mean_tds: { label: "Mean TDS (mg/L)", unit: "mg/L", lines: [{ y: 500, color: "#fbbf24", dash: "dash" }, { y: 2000, color: "#f87171", dash: "dot" }] },
+    mean_hardness: { label: "Mean Total Hardness (mg/L)", unit: "mg/L", lines: [{ y: 200, color: "#22d3ee", dash: "dash" }, { y: 600, color: "#f87171", dash: "dot" }] },
+    mean_ph: { label: "Mean pH", unit: "pH", lines: [{ y: 6.5, color: "#4ade80", dash: "dash" }, { y: 8.5, color: "#4ade80", dash: "dash" }] },
+    mean_fluoride: { label: "Mean Fluoride (mg/L)", unit: "mg/L", lines: [{ y: 1.0, color: "#fbbf24", dash: "dash" }, { y: 1.5, color: "#f87171", dash: "dot" }] },
+    mean_nitrate: { label: "Mean Nitrate (mg/L)", unit: "mg/L", lines: [{ y: 45, color: "#f87171", dash: "dash" }] },
+  }[metricKey] || { label: "Mean TDS (mg/L)", unit: "mg/L", lines: [] };
+
+  const titleEl = document.getElementById("loc-chart-title");
+  if (titleEl) titleEl.textContent = `Locality Comparison (${meta.label})`;
+
   const labels = locations.map((l) => `${l.locality} (${l.city})`);
-  const tds = locations.map((l) => l.mean_tds);
-  const hardness = locations.map((l) => l.mean_hardness);
+  const vals = locations.map((l) => l[metricKey]);
 
   Plotly.newPlot(
     el,
     [
       {
         x: labels,
-        y: tds,
-        name: "Mean TDS (mg/L)",
+        y: vals,
+        name: meta.label,
         type: "bar",
         marker: { color: "#38bdf8" },
       },
-      {
-        x: labels,
-        y: hardness,
-        name: "Mean Hardness (mg/L)",
-        type: "bar",
-        marker: { color: "#22d3ee" },
-      },
     ],
     {
-      barmode: "group",
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "#080e1a",
       font: { color: "#e2e8f0" },
       margin: { t: 20, r: 20, b: 95, l: 55 },
-      yaxis: { title: "mg/L", gridcolor: "rgba(148,163,184,0.16)" },
+      yaxis: { title: meta.unit, gridcolor: "rgba(148,163,184,0.16)" },
       xaxis: { tickangle: -25, gridcolor: "rgba(148,163,184,0.08)" },
-      legend: { orientation: "h", y: 1.12 },
-      shapes: [
-        {
-          type: "line",
-          xref: "paper",
-          x0: 0,
-          x1: 1,
-          y0: 500,
-          y1: 500,
-          line: { color: "#fbbf24", width: 1.5, dash: "dash" },
-        },
-        {
-          type: "line",
-          xref: "paper",
-          x0: 0,
-          x1: 1,
-          y0: 200,
-          y1: 200,
-          line: { color: "#22d3ee", width: 1.5, dash: "dot" },
-        },
-      ],
+      shapes: meta.lines.map((ln) => ({
+        type: "line",
+        xref: "paper",
+        x0: 0,
+        x1: 1,
+        y0: ln.y,
+        y1: ln.y,
+        line: { color: ln.color, width: 1.5, dash: ln.dash },
+      })),
     },
     { responsive: true, displaylogo: false }
   );
@@ -318,10 +308,10 @@ async function loadDashboard(city = "") {
 
   renderMap(dashboardData.map_markers);
   renderAlerts(dashboardData.active_alerts);
-  renderLocationComparisonChart(dashboardData.location_comparisons);
-
   const trendSelect = document.getElementById("trend-metric-select");
-  renderHistoricalTrends(dashboardData.historical_trends, trendSelect ? trendSelect.value : "mean_tds");
+  const activeMetric = trendSelect ? trendSelect.value : "mean_tds";
+  renderLocationComparisonChart(dashboardData.location_comparisons, activeMetric);
+  renderHistoricalTrends(dashboardData.historical_trends, activeMetric);
   renderSurveyAnalytics(dashboardData.survey_analytics);
 }
 
@@ -349,6 +339,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (trendSelect) {
       trendSelect.addEventListener("change", () => {
         if (dashboardData) {
+          renderLocationComparisonChart(dashboardData.location_comparisons, trendSelect.value);
           renderHistoricalTrends(dashboardData.historical_trends, trendSelect.value);
         }
       });

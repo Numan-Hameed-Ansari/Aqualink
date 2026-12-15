@@ -34,6 +34,8 @@
         <a href="{{ url_for('page_dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
         <a href="{{ url_for('page_water_analysis') }}" class="nav-link {% if active_page == 'water_analysis' %}active{% endif %}">Water Analysis</a>
         <a href="{{ url_for('page_survey') }}" class="nav-link {% if active_page == 'survey' %}active{% endif %}">Community Survey</a>
+        <a href="{{ url_for('page_ai_intelligence') }}" class="nav-link {% if active_page == 'ai_intelligence' %}active{% endif %}">AI Intelligence</a>
+        <a href="{{ url_for('page_hardware') }}" class="nav-link {% if active_page == 'hardware' %}active{% endif %}">3D Sonde</a>
       </nav>
 
       {% if has_demo_data %}

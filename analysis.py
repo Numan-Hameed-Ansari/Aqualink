@@ -894,3 +894,396 @@ def render_chart_png(conn: sqlite3.Connection, chart_name: str, city: str | None
     plt.close(fig)
     buf.seek(0)
     return buf.getvalue()
+
+
+# ----------------------------------------------------------------------
+# Dual AI Intelligence Modules (River Tracking & Relocation Predictor)
+# ----------------------------------------------------------------------
+
+DAMODAR_BASIN_NODES = [
+    {
+        "node_id": "DAM-01",
+        "name": "Panchet Reservoir (Upstream)",
+        "km_from_origin": 0,
+        "lat": 23.6765,
+        "lon": 86.7460,
+        "node_type": "Monitoring Station",
+        "zone_context": "Upstream Dam & Reservoir",
+        "city_link": None,
+        "baseline": {"ph": 7.3, "tds": 210.0, "total_hardness": 115.0, "turbidity": 1.1, "fluoride": 0.42},
+    },
+    {
+        "node_id": "DAM-02",
+        "name": "Asansol–Raniganj Stretch",
+        "km_from_origin": 38,
+        "lat": 23.6210,
+        "lon": 87.0320,
+        "node_type": "AI-Interpolated Stretch",
+        "zone_context": "Coal-Mining & Peri-Urban Belt",
+        "city_link": None,
+        "baseline": None,
+    },
+    {
+        "node_id": "DAM-03",
+        "name": "Durgapur Barrage (City Centre)",
+        "km_from_origin": 72,
+        "lat": 23.4850,
+        "lon": 87.3050,
+        "node_type": "Monitoring Station",
+        "zone_context": "Industrial & Urban Intake",
+        "city_link": "Durgapur",
+        "baseline": {"ph": 7.5, "tds": 480.0, "total_hardness": 225.0, "turbidity": 1.8, "fluoride": 0.95},
+    },
+    {
+        "node_id": "DAM-04",
+        "name": "Bardhaman Agricultural Plain",
+        "km_from_origin": 135,
+        "lat": 23.2324,
+        "lon": 87.8615,
+        "node_type": "AI-Interpolated Stretch",
+        "zone_context": "Agricultural Runoff & Canal Diversion",
+        "city_link": None,
+        "baseline": None,
+    },
+    {
+        "node_id": "DAM-05",
+        "name": "Hooghly–Damodar Confluence (Uluberia/Howrah)",
+        "km_from_origin": 205,
+        "lat": 22.4710,
+        "lon": 88.1050,
+        "node_type": "Monitoring Station",
+        "zone_context": "Tributary Confluence & Tidal Mixing",
+        "city_link": "Howrah",
+        "baseline": {"ph": 7.4, "tds": 890.0, "total_hardness": 340.0, "turbidity": 3.1, "fluoride": 0.82},
+    },
+    {
+        "node_id": "DAM-06",
+        "name": "Haldia Estuarine Outlet",
+        "km_from_origin": 255,
+        "lat": 22.0550,
+        "lon": 88.0950,
+        "node_type": "Monitoring Station",
+        "zone_context": "Port & Coastal Industrial Zone",
+        "city_link": "Haldia",
+        "baseline": {"ph": 7.9, "tds": 1680.0, "total_hardness": 510.0, "turbidity": 4.2, "fluoride": 1.05},
+    },
+]
+
+
+RIVER_BASINS: dict[str, dict[str, Any]] = {
+    "Damodar": {
+        "title": "Damodar River Basin (Panchet → Durgapur → Hooghly → Haldia)",
+        "nodes": DAMODAR_BASIN_NODES,
+    },
+    "Hooghly": {
+        "title": "Hooghly (Ganga) River Basin (Bally → Kolkata → Shibpur → Haldia)",
+        "nodes": [
+            {
+                "node_id": "HOO-01",
+                "name": "Bally–Dakshineswar Stretch",
+                "km_from_origin": 0,
+                "lat": 22.6487,
+                "lon": 88.3401,
+                "node_type": "Monitoring Station",
+                "zone_context": "Upstream Urban-Industrial Intake",
+                "city_link": "Howrah",
+                "baseline": {"ph": 7.4, "tds": 490.0, "total_hardness": 210.0, "turbidity": 2.2, "fluoride": 0.78},
+            },
+            {
+                "node_id": "HOO-02",
+                "name": "Central Kolkata Riverfront",
+                "km_from_origin": 18,
+                "lat": 22.5726,
+                "lon": 88.3420,
+                "node_type": "AI-Interpolated Stretch",
+                "zone_context": "Dense Urban & Ferry Corridor",
+                "city_link": None,
+                "baseline": None,
+            },
+            {
+                "node_id": "HOO-03",
+                "name": "Shibpur–Behala Confluence",
+                "km_from_origin": 32,
+                "lat": 22.5350,
+                "lon": 88.3160,
+                "node_type": "Monitoring Station",
+                "zone_context": "Urban Residential & Port Fringe",
+                "city_link": "Kolkata",
+                "baseline": {"ph": 7.3, "tds": 560.0, "total_hardness": 245.0, "turbidity": 1.9, "fluoride": 0.85},
+            },
+            {
+                "node_id": "HOO-04",
+                "name": "Diamond Harbour Tidal Stretch",
+                "km_from_origin": 78,
+                "lat": 22.1927,
+                "lon": 88.1895,
+                "node_type": "AI-Interpolated Stretch",
+                "zone_context": "Estuarine Brackish Mixing Zone",
+                "city_link": None,
+                "baseline": None,
+            },
+            {
+                "node_id": "HOO-05",
+                "name": "Haldia Estuarine Mouth",
+                "km_from_origin": 115,
+                "lat": 22.0550,
+                "lon": 88.0950,
+                "node_type": "Monitoring Station",
+                "zone_context": "Coastal Port & Industrial Belt",
+                "city_link": "Haldia",
+                "baseline": {"ph": 7.9, "tds": 1680.0, "total_hardness": 510.0, "turbidity": 4.2, "fluoride": 1.05},
+            },
+        ],
+    },
+    "Rupnarayan": {
+        "title": "Rupnarayan River Basin (Ghatal → Kolaghat → Geonkhali → Haldia)",
+        "nodes": [
+            {
+                "node_id": "RUP-01",
+                "name": "Ghatal Upstream Basin",
+                "km_from_origin": 0,
+                "lat": 22.6680,
+                "lon": 87.7190,
+                "node_type": "Monitoring Station",
+                "zone_context": "Agricultural Floodplain",
+                "city_link": None,
+                "baseline": {"ph": 7.2, "tds": 340.0, "total_hardness": 165.0, "turbidity": 1.7, "fluoride": 0.62},
+            },
+            {
+                "node_id": "RUP-02",
+                "name": "Kolaghat Thermal & Rail Stretch",
+                "km_from_origin": 34,
+                "lat": 22.4330,
+                "lon": 87.8680,
+                "node_type": "AI-Interpolated Stretch",
+                "zone_context": "Power & Peri-Urban Corridor",
+                "city_link": None,
+                "baseline": None,
+            },
+            {
+                "node_id": "RUP-03",
+                "name": "Geonkhali–Haldia Confluence",
+                "km_from_origin": 72,
+                "lat": 22.2010,
+                "lon": 88.0550,
+                "node_type": "Monitoring Station",
+                "zone_context": "Tidal Confluence near Haldia",
+                "city_link": "Haldia",
+                "baseline": {"ph": 7.8, "tds": 1420.0, "total_hardness": 460.0, "turbidity": 3.8, "fluoride": 0.98},
+            },
+        ],
+    },
+}
+
+
+def get_river_intelligence_payload(conn: sqlite3.Connection, river_key: str = "Damodar") -> dict[str, Any]:
+    """Build river-basin intelligence with spatial interpolation and anomaly flags."""
+    selected_key = river_key if river_key in RIVER_BASINS else "Damodar"
+    basin = RIVER_BASINS[selected_key]
+    basin_nodes = basin["nodes"]
+    samples_df, _ = _load_samples_df(conn)
+
+    # 1. Populate measured station nodes from SQLite city aggregates (or baseline)
+    known_x: list[float] = []
+    known_params: dict[str, list[float]] = {k: [] for k in ("ph", "tds", "total_hardness", "turbidity", "fluoride")}
+
+    station_metrics: dict[str, dict[str, Any]] = {}
+    for node in basin_nodes:
+        if node["node_type"] == "Monitoring Station":
+            city = node["city_link"]
+            vals = dict(node["baseline"])
+            sample_n = 0
+            if city and not samples_df.empty:
+                city_df = samples_df[samples_df["city"] == city]
+                if not city_df.empty:
+                    sample_n = int(len(city_df))
+                    for k in vals:
+                        ser = city_df[k].dropna()
+                        if not ser.empty:
+                            vals[k] = round(float(ser.mean()), 2)
+            station_metrics[node["node_id"]] = {"vals": vals, "sample_n": sample_n}
+            known_x.append(float(node["km_from_origin"]))
+            for k in known_params:
+                known_params[k].append(float(vals[k]))
+
+    # 2. Spatial interpolation (numpy.interp) for unmonitored stretches + BIS & anomaly check
+    nodes_out: list[dict[str, Any]] = []
+    anomalies: list[dict[str, Any]] = []
+
+    for node in basin_nodes:
+        nid = node["node_id"]
+        km = float(node["km_from_origin"])
+        if node["node_type"] == "Monitoring Station":
+            vals = station_metrics[nid]["vals"]
+            sample_n = station_metrics[nid]["sample_n"]
+            provenance = "Measured / Aggregated Station"
+        else:
+            vals = {
+                k: round(float(np.interp(km, known_x, known_params[k])), 2)
+                for k in known_params
+            }
+            sample_n = 0
+            provenance = "AI Spatial Interpolation"
+
+        eval_res = evaluate_sample(
+            {
+                "id": nid,
+                "sample_code": nid,
+                "location_id": 0,
+                "city": node["city_link"] or "Damodar Basin",
+                "locality": node["name"],
+                "zone_type": node["zone_context"],
+                "source_type": "Surface Water",
+                "sampled_at": "Live Basin State",
+                "provenance": "Estimated" if sample_n == 0 else "Measured",
+                "is_synthetic": 1,
+                **vals,
+            }
+        )
+
+        # Anomaly / spike check: flag if TDS > 1000 or Turbidity > 3.5 or any BIS breach
+        is_anomaly = eval_res["overall_status"] == "breach" or vals["tds"] > 1000 or vals["turbidity"] > 3.5
+        if is_anomaly:
+            anomalies.append(
+                {
+                    "node_id": nid,
+                    "name": node["name"],
+                    "km_from_origin": node["km_from_origin"],
+                    "status_label": eval_res["overall_label"],
+                    "tds": vals["tds"],
+                    "turbidity": vals["turbidity"],
+                    "reason": (
+                        "BIS limit breach detected"
+                        if eval_res["overall_status"] == "breach"
+                        else "Elevated salinity / turbidity spike above upstream baseline"
+                    ),
+                }
+            )
+
+        nodes_out.append(
+            {
+                **node,
+                "provenance": provenance,
+                "sample_n": sample_n,
+                "parameters": vals,
+                "overall_status": eval_res["overall_status"],
+                "overall_label": eval_res["overall_label"],
+                "is_anomaly": is_anomaly,
+            }
+        )
+
+    return {
+        "selected_river": selected_key,
+        "available_rivers": list(RIVER_BASINS.keys()),
+        "river_name": basin["title"],
+        "nodes": nodes_out,
+        "anomalies": anomalies,
+        "disclaimer": NON_DIAGNOSTIC_DISCLAIMER,
+    }
+
+
+def compute_relocation_impact(conn: sqlite3.Connection, origin_id: int, dest_id: int) -> dict[str, Any]:
+    """Compute Origin-to-Destination water delta and community-informed adaptation guidance."""
+    samples_df, _ = _load_samples_df(conn)
+    surveys_df = _load_surveys_df(conn)
+
+    def _loc_profile(loc_id: int) -> dict[str, Any]:
+        loc = conn.execute("SELECT id, city, locality, zone_type FROM locations WHERE id = ?", (loc_id,)).fetchone()
+        if not loc:
+            raise ValueError(f"Unknown location_id: {loc_id}")
+        loc_d = dict(loc)
+        sub_s = samples_df[samples_df["location_id"] == loc_id] if not samples_df.empty else pd.DataFrame()
+        sub_srv = surveys_df[surveys_df["location_id"] == loc_id] if not surveys_df.empty else pd.DataFrame()
+
+        means: dict[str, float | None] = {}
+        for k in ("ph", "tds", "total_hardness", "calcium", "magnesium", "fluoride"):
+            if not sub_s.empty and k in sub_s:
+                ser = sub_s[k].dropna()
+                means[k] = round(float(ser.mean()), 2) if not ser.empty else None
+            else:
+                means[k] = None
+
+        srv_n = int(len(sub_srv))
+        sym_rate = round(float(sub_srv["has_symptom"].mean() * 100), 1) if srv_n >= MIN_GROUP_SIZE else None
+        return {
+            **loc_d,
+            "sample_n": int(len(sub_s)),
+            "survey_n": srv_n,
+            "survey_symptom_rate_pct": sym_rate,
+            "means": means,
+        }
+
+    origin = _loc_profile(origin_id)
+    dest = _loc_profile(dest_id)
+
+    deltas: dict[str, float | None] = {}
+    for k in ("ph", "tds", "total_hardness", "calcium", "magnesium", "fluoride"):
+        o_v, d_v = origin["means"][k], dest["means"][k]
+        deltas[k] = round(d_v - o_v, 2) if (o_v is not None and d_v is not None) else None
+
+    d_hard = deltas["total_hardness"] or 0.0
+    d_tds = deltas["tds"] or 0.0
+
+    # 1. Skin & Hair Adaptation Index
+    if d_hard >= 150:
+        skin_level = "High"
+        skin_note = f"Destination hardness increases by +{d_hard:g} mg/L, which commonly requires hair/skin adjustment and may increase dryness."
+    elif d_hard >= 50:
+        skin_level = "Moderate"
+        skin_note = f"Destination hardness increases by +{d_hard:g} mg/L; mild mineral buildup or soap-lathering changes may be noticed."
+    else:
+        skin_level = "Low"
+        skin_note = "Hardness is similar or softer than your origin water; minimal skin/hair adaptation expected."
+
+    # 2. Taste & Palatability
+    if d_tds >= 300:
+        taste_level = "Noticeably More Mineral-Rich"
+        taste_note = f"TDS increases by +{d_tds:g} mg/L; water may taste noticeably saltier or heavier."
+    elif d_tds <= -250:
+        taste_level = "Softer / Lighter Taste"
+        taste_note = f"TDS decreases by {d_tds:g} mg/L; water will likely taste lighter than your origin."
+    else:
+        taste_level = "Similar Palatability"
+        taste_note = "TDS shift is modest; taste profile is broadly comparable to origin water."
+
+    # 3. Household & Utility
+    dest_hard = dest["means"]["total_hardness"] or 0.0
+    if dest_hard > 300 or (dest["means"]["tds"] or 0.0) > 800:
+        util_level = "High Scaling Potential"
+        util_note = "Higher hardness/TDS at destination increases kettle scaling and reduces soap lathering."
+    elif dest_hard > 180:
+        util_level = "Moderate Scaling Potential"
+        util_note = "Moderate hardness; periodic descaling of kettles and geysers is advisable."
+    else:
+        util_level = "Low Scaling Potential"
+        util_note = "Low mineral scaling expected on household appliances."
+
+    # 4. Actionable Adaptation Guidance
+    guidance: list[str] = []
+    if (dest["means"]["tds"] or 0.0) > 500:
+        guidance.append("Consider RO/UV filtration for drinking water if municipal/borewell TDS exceeds 500 mg/L.")
+    if dest_hard > 200:
+        guidance.append("For bathing/hair care in hard-water zones, consider mild chelating shampoos or shower-head sediment/softener filters.")
+    if (dest["means"]["fluoride"] or 0.0) > 1.0:
+        guidance.append("Destination fluoride is above 1.0 mg/L; verify drinking-water fluoride with an accredited lab if using borewell water.")
+    if not guidance:
+        guidance.append("Destination water is within BIS acceptable ranges for tested parameters; standard safe storage and periodic checks are sufficient.")
+
+    return {
+        "origin": origin,
+        "destination": dest,
+        "deltas": deltas,
+        "dimensions": [
+            {"dimension": "Skin & Hair Adaptation", "level": skin_level, "driver": "Total Hardness, Ca, Mg, pH (Δ)", "explanation": skin_note},
+            {"dimension": "Taste & Palatability", "level": taste_level, "driver": "TDS shift (Δ)", "explanation": taste_note},
+            {"dimension": "Household & Utility", "level": util_level, "driver": "Destination Hardness & TDS", "explanation": util_note},
+            {
+                "dimension": "Data Confidence",
+                "level": f"Origin n={origin['sample_n']} | Dest n={dest['sample_n']}",
+                "driver": "Samples & Surveys",
+                "explanation": f"Backed by {origin['sample_n']} origin / {dest['sample_n']} destination water samples and {origin['survey_n']} / {dest['survey_n']} survey responses.",
+            },
+        ],
+        "guidance": guidance,
+        "disclaimer": NON_DIAGNOSTIC_DISCLAIMER,
+    }

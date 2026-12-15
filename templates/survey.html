@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Community Health Survey — AQUA LINK{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div>
+      <span class="eyebrow">Voluntary, Anonymised &amp; Zero-PII</span>
+      <h1>Community Water &amp; Health Awareness Survey</h1>
+      <p class="muted-small">{{ disclaimer }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="container dashboard-body">
+  <div class="two-col-grid">
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Submit Anonymised Observation</h2>
+          <p class="muted-small">No names, emails, phone numbers, or street addresses are collected. Free-text observations are stored confidentially and never displayed publicly.</p>
+        </div>
+      </div>
+
+      <div class="notice-box" role="note">
+        <strong>Consent &amp; Anonymity Notice:</strong> Participation is strictly voluntary. Responses are
+        aggregated by monitored zone for exploratory statistical analysis only. Groups with fewer than 5 responses
+        are automatically suppressed. This survey does not provide medical diagnosis.
+      </div>
+
+      <form id="survey-form" class="app-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="survey-age">Age Group <span class="req">*</span></label>
+            <select id="survey-age" name="age_group" required>
+              <option value="">Select age group...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="survey-location">Area / Ward / Locality <span class="req">*</span></label>
+            <select id="survey-location" name="location_id" required>
+              <option value="">Select monitored locality...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group hidden" id="guardian-consent-wrap">
+          <label class="checkbox-card warning-card">
+            <input type="checkbox" id="guardian-consent" name="guardian_consent">
+            <span><strong>Parent or Guardian Consent Confirmation (Required for Under 18):</strong> I confirm that a parent or legal guardian has consented to submitting this anonymised response.</span>
+          </label>
+        </div>
+
+        <div class="form-row three-col-inputs">
+          <div class="form-group">
+            <label for="survey-source">Primary Water Source <span class="req">*</span></label>
+            <select id="survey-source" name="water_source" required>
+              <option value="">Select source...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="survey-treatment">Household Treatment <span class="req">*</span></label>
+            <select id="survey-treatment" name="treatment" required>
+              <option value="">Select treatment...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="survey-duration">Duration of Use <span class="req">*</span></label>
+            <select id="survey-duration" name="duration" required>
+              <option value="">Select duration...</option>
+            </select>
+          </div>
+        </div>
+
+        <fieldset class="param-fieldset">
+          <legend>Voluntary Health Experience Categories <span class="req">*</span> (select all that apply, or "None reported")</legend>
+          <div class="checkbox-grid" id="health-categories-grid">
+            <!-- Populated dynamically from /api/meta -->
+          </div>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="survey-observations">Optional Observations (kept private; never displayed publicly)</label>
+          <textarea id="survey-observations" name="observations" rows="3" maxlength="1000" placeholder="Optional notes on water taste, odour, seasonal changes, or context (do not include personal identifiers)..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-card">
+            <input type="checkbox" id="survey-consent" name="consent_given" required>
+            <span>I understand this is a voluntary, non-diagnostic research survey and consent to my anonymised responses being analysed in aggregate. <span class="req">*</span></span>
+          </label>
+        </div>
+
+        <div id="survey-form-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+
+        <button type="submit" class="btn btn-primary" id="submit-survey-btn">Submit Anonymised Survey</button>
+      </form>
+    </article>
+
+    <aside class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Aggregated Community Participation</h2>
+          <p class="muted-small">Live counts from database (groups &lt; 5 suppressed; raw free text is never shown)</p>
+        </div>
+      </div>
+
+      <div id="survey-live-summary">
+        <p class="muted-small">Loading aggregated survey summary...</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/survey.js') }}"></script>
+{% endblock %}

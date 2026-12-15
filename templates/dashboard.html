@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AQUA LINK{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div>
+      <span class="eyebrow">Regional Monitoring &amp; Statistical Insights</span>
+      <h1>Water Quality &amp; Health Awareness Dashboard</h1>
+      <p class="muted-small" id="dashboard-scope-note">{{ tested_scope_label }}</p>
+    </div>
+    <div class="export-actions">
+      <a href="/api/export/samples.csv" id="export-csv-btn" class="btn btn-outline btn-sm">Export Samples CSV</a>
+      <a href="/api/charts/location_comparison.png" id="export-locations-png-btn" class="btn btn-outline btn-sm">Export Locations PNG</a>
+      <a href="/api/charts/historical_trends.png" id="export-trends-png-btn" class="btn btn-outline btn-sm">Export Trends PNG</a>
+    </div>
+  </div>
+</section>
+
+<section class="container dashboard-body">
+  <!-- State & District Selector -->
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Select Your Location</h2>
+        <p class="muted-small" id="selected-region-label">Showing water quality &amp; health insights for: <strong>All Districts (West Bengal)</strong></p>
+      </div>
+    </div>
+    <div class="form-row three-col-inputs">
+      <div class="form-group">
+        <label for="dashboard-state">State</label>
+        <select id="dashboard-state" aria-label="Select State">
+          <option value="West Bengal" selected>West Bengal</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="dashboard-city">District / City</label>
+        <select id="dashboard-city" aria-label="Select District or City">
+          <option value="">All Districts (West Bengal)</option>
+        </select>
+      </div>
+      <div class="form-group" style="justify-content: flex-end;">
+        <button type="button" id="dashboard-reset-filter" class="btn btn-outline">Show All West Bengal</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid" aria-label="Key performance indicators">
+    <article class="kpi-card">
+      <span class="kpi-label">Total Water Samples</span>
+      <strong class="kpi-value" id="kpi-samples">—</strong>
+      <small class="kpi-sub">Evaluated against BIS IS 10500:2012</small>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">Survey Responses</span>
+      <strong class="kpi-value" id="kpi-surveys">—</strong>
+      <small class="kpi-sub">Anonymised community observations</small>
+    </article>
+    <article class="kpi-card">
+      <span class="kpi-label">Monitored Locations</span>
+      <strong class="kpi-value" id="kpi-locations">—</strong>
+      <small class="kpi-sub">West Bengal</small>
+    </article>
+    <article class="kpi-card kpi-alert">
+      <span class="kpi-label">Active BIS Breach Alerts</span>
+      <strong class="kpi-value" id="kpi-alerts">—</strong>
+      <small class="kpi-sub">Latest locality readings exceeding BIS limit</small>
+    </article>
+  </div>
+
+  <!-- Map + Alerts Row -->
+  <div class="two-col-grid">
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Monitored Zones Map</h2>
+          <p class="muted-small">Colour-coded by latest tested sample status (Green: Acceptable, Amber: Permissible, Red: Breach)</p>
+        </div>
+        <div class="legend-inline">
+          <span class="dot dot-acceptable">Acceptable</span>
+          <span class="dot dot-permissible">Permissible</span>
+          <span class="dot dot-breach">Breach</span>
+        </div>
+      </div>
+      <div id="monitoring-map" class="map-container" role="region" aria-label="Leaflet map of monitored water zones"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Active BIS Breach Alerts</h2>
+          <p class="muted-small">Latest tested sample per locality breaching BIS limits</p>
+        </div>
+      </div>
+      <div id="alerts-list" class="alerts-list">
+        <p class="muted-small">Loading active alerts...</p>
+      </div>
+    </article>
+  </div>
+
+  <!-- Location Comparison + Historical Trends Charts -->
+  <div class="two-col-grid">
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Locality Comparison (TDS &amp; Total Hardness)</h2>
+          <p class="muted-small">Mean concentrations vs. BIS acceptable thresholds (500 / 200 mg/L)</p>
+        </div>
+      </div>
+      <div id="chart-location-comparison" class="chart-box"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Historical Monthly Trends</h2>
+          <p class="muted-small">City-level monthly mean concentration over time</p>
+        </div>
+        <label class="inline-select">
+          <span>Metric:</span>
+          <select id="trend-metric-select" aria-label="Select trend metric">
+            <option value="mean_tds">TDS (mg/L)</option>
+            <option value="mean_hardness">Total Hardness (mg/L)</option>
+            <option value="mean_ph">pH</option>
+            <option value="mean_fluoride">Fluoride (mg/L)</option>
+            <option value="mean_nitrate">Nitrate (mg/L)</option>
+          </select>
+        </label>
+      </div>
+      <div id="chart-historical-trends" class="chart-box"></div>
+    </article>
+  </div>
+
+  <!-- Survey Insights & Statistical Associations -->
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Community Survey Insights &amp; Statistical Associations</h2>
+        <p class="muted-small" id="analytics-disclaimer">{{ disclaimer }}</p>
+      </div>
+      <a href="/api/charts/survey_associations.png" id="export-survey-png-btn" class="btn btn-outline btn-sm">Export Survey PNG</a>
+    </div>
+
+    <div class="two-col-grid inner-analytics">
+      <div>
+        <h3>Symptom Rates by Primary Water Source</h3>
+        <div id="chart-survey-source" class="chart-box chart-box-sm"></div>
+        <div id="source-test-summary" class="stat-box"></div>
+      </div>
+
+      <div>
+        <h3>High-TDS / High-Hardness vs. Acceptable Zones</h3>
+        <div class="table-wrap">
+          <table class="data-table" id="mineral-tier-table">
+            <thead>
+              <tr>
+                <th>Zone Classification</th>
+                <th>n</th>
+                <th>Symptom Rate (95% CI)</th>
+                <th>Mean Area TDS / Hardness</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="tier-test-summary" class="stat-box"></div>
+        <div id="location-corr-summary" class="stat-box"></div>
+      </div>
+    </div>
+
+    <div class="table-wrap mt-md">
+      <h3>Water Source Breakdown (Groups with n &lt; 5 Suppressed)</h3>
+      <table class="data-table" id="source-breakdown-table">
+        <thead>
+          <tr>
+            <th>Water Source</th>
+            <th>Responses (n)</th>
+            <th>Self-Reported Symptom Rate</th>
+            <th>95% CI</th>
+            <th>Top Reported Categories</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

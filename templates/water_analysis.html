@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Water Analysis — AQUA LINK{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-inner">
+    <div>
+      <span class="eyebrow">BIS IS 10500:2012 Screening &amp; Provenance</span>
+      <h1>Water Quality Analysis &amp; Sample Registry</h1>
+      <p class="muted-small">{{ tested_scope_label }}</p>
+    </div>
+    <div class="export-actions">
+      <a href="/api/export/samples.csv" class="btn btn-outline btn-sm">Export All Samples CSV</a>
+    </div>
+  </div>
+</section>
+
+<section class="container dashboard-body">
+  <div class="two-col-grid">
+    <!-- Token-protected sample submission -->
+    <article class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Submit Water Sample</h2>
+          <p class="muted-small">Protected by server ingest token &amp; CSRF validation. Missing parameters are recorded as <em>Not Tested</em>.</p>
+        </div>
+      </div>
+
+      <form id="sample-form" class="app-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ingest-token">Submission Access Token <span class="req">*</span></label>
+            <input type="password" id="ingest-token" name="ingest_token" required placeholder="Enter AQUALINK_INGEST_TOKEN">
+          </div>
+          <div class="form-group">
+            <label for="sample-location">Monitored Locality <span class="req">*</span></label>
+            <select id="sample-location" name="location_id" required>
+              <option value="">Select locality...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row three-col-inputs">
+          <div class="form-group">
+            <label for="sample-source">Water Source <span class="req">*</span></label>
+            <select id="sample-source" name="source_type" required></select>
+          </div>
+          <div class="form-group">
+            <label for="sample-date">Sampled Date <span class="req">*</span></label>
+            <input type="date" id="sample-date" name="sampled_at" required>
+          </div>
+          <div class="form-group">
+            <label for="sample-provenance">Default Provenance <span class="req">*</span></label>
+            <select id="sample-provenance" name="provenance" required></select>
+          </div>
+        </div>
+
+        <fieldset class="param-fieldset">
+          <legend>Measured / Tested Parameters (leave blank if Not Tested)</legend>
+          <div class="param-input-grid" id="param-input-grid">
+            <!-- Populated dynamically from /api/meta -->
+          </div>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="sample-notes">Sampling Notes (optional, max 500 chars)</label>
+          <textarea id="sample-notes" name="notes" rows="2" maxlength="500" placeholder="E.g., Morning tap flush, calibrated portable probe..."></textarea>
+        </div>
+
+        <div id="sample-form-feedback" class="form-feedback" role="alert" aria-live="polite"></div>
+
+        <button type="submit" class="btn btn-primary" id="submit-sample-btn">Evaluate &amp; Save Sample</button>
+      </form>
+    </article>
+
+    <!-- Per-sample diagnostic view -->
+    <article class="panel" id="diagnostic-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Per-Sample Diagnostic View</h2>
+          <p class="muted-small">Select any sample from history or submit a new one to inspect BIS limits and per-parameter provenance.</p>
+        </div>
+      </div>
+      <div id="diagnostic-content" class="diagnostic-content">
+        <p class="muted-small">Loading latest sample diagnostic...</p>
+      </div>
+    </article>
+  </div>
+
+  <!-- Parameter Comparison Charts -->
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Sample Distribution by Parameter</h2>
+        <p class="muted-small">Interactive distribution across currently filtered water samples</p>
+      </div>
+      <label class="inline-select">
+        <span>Parameter:</span>
+        <select id="sample-chart-param" aria-label="Select parameter for distribution chart">
+          <option value="tds">TDS (mg/L)</option>
+          <option value="total_hardness">Total Hardness (mg/L)</option>
+          <option value="ph">pH</option>
+          <option value="fluoride">Fluoride (mg/L)</option>
+          <option value="nitrate">Nitrate (mg/L)</option>
+          <option value="turbidity">Turbidity (NTU)</option>
+        </select>
+      </label>
+    </div>
+    <div id="chart-sample-dist" class="chart-box"></div>
+  </article>
+
+  <!-- Searchable Sample History -->
+  <article class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Searchable Sample History</h2>
+        <p class="muted-small" id="sample-count-label">Loading samples...</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="search" id="filter-search" placeholder="Search sample code, locality, source, or notes..." aria-label="Search samples">
+      <select id="filter-city" aria-label="Filter by city">
+        <option value="">All Cities</option>
+        <option value="Kolkata">Kolkata</option>
+        <option value="Howrah">Howrah</option>
+        <option value="Haldia">Haldia</option>
+        <option value="Durgapur">Durgapur</option>
+      </select>
+      <select id="filter-status" aria-label="Filter by BIS status">
+        <option value="">All BIS Statuses</option>
+        <option value="within_acceptable">Within Acceptable</option>
+        <option value="within_permissible">Within Permissible</option>
+        <option value="breach">BIS Breach</option>
+      </select>
+      <select id="filter-provenance" aria-label="Filter by provenance">
+        <option value="">All Provenance</option>
+        <option value="Measured">Measured</option>
+        <option value="Laboratory-Tested">Laboratory-Tested</option>
+        <option value="Estimated">Estimated</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="samples-history-table">
+        <thead>
+          <tr>
+            <th>Sample Code</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Source</th>
+            <th>Provenance</th>
+            <th>pH</th>
+            <th>TDS</th>
+            <th>Hardness</th>
+            <th>Fluoride</th>
+            <th>Nitrate</th>
+            <th>BIS Status</th>
+            <th>Inspect</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/water_analysis.js') }}"></script>
+{% endblock %}

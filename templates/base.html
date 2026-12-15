@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='images/aqualink-logo.jpg') }}">
+  <title>{% block title %}AQUA LINK — Understand Water. Understand Health.{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('page_index') }}" class="brand" aria-label="AQUA LINK Home">
+        <img src="{{ url_for('static', filename='images/aqualink-logo.jpg') }}" alt="AQUA LINK Emblem" class="brand-logo">
+        <span class="brand-text">
+          <strong>AQUA <span class="brand-accent">LINK</span></strong>
+          <small>Understand Water. Understand Health.</small>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+        <a href="{{ url_for('page_index') }}" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('page_dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('page_water_analysis') }}" class="nav-link {% if active_page == 'water_analysis' %}active{% endif %}">Water Analysis</a>
+        <a href="{{ url_for('page_survey') }}" class="nav-link {% if active_page == 'survey' %}active{% endif %}">Community Survey</a>
+      </nav>
+
+      {% if has_demo_data %}
+      <span class="demo-pill" id="global-demo-pill" title="Synthetic pilot dataset is active in the database">Demo data</span>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if has_demo_data %}
+  <div class="demo-banner" role="status">
+    <div class="container demo-banner-inner">
+      <span class="badge badge-demo">Demo data</span>
+      <span>Synthetic pilot baseline data is active for West Bengal alongside any live submissions. {{ disclaimer }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>AQUA LINK</h3>
+        <p>Independent freshwater quality screening and community health-awareness platform for West Bengal pilot zones.</p>
+      </div>
+      <div>
+        <h4>Standards &amp; Guardrails</h4>
+        <p>{{ tested_scope_label }}</p>
+        <p>{{ disclaimer }}</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('page_dashboard') }}">Live Dashboard</a></li>
+          <li><a href="{{ url_for('page_water_analysis') }}">Water Analysis &amp; Submission</a></li>
+          <li><a href="{{ url_for('page_survey') }}">Anonymised Health Survey</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

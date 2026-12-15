@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}AQUA LINK — Understand Water. Understand Health.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Freshwater Monitoring &amp; Community Health Awareness</span>
+      <h1>Understand Water.<br>Understand Health.</h1>
+      <p class="hero-lead">
+        AQUA LINK brings together drinking-water quality measurements, BIS IS 10500:2012 benchmark comparisons,
+        and anonymised community health-experience surveys across West Bengal.
+      </p>
+      <div class="cta-row">
+        <a href="{{ url_for('page_dashboard') }}" class="btn btn-primary">Explore Dashboard</a>
+        <a href="{{ url_for('page_water_analysis') }}" class="btn btn-secondary">Water Analysis</a>
+        <a href="{{ url_for('page_survey') }}" class="btn btn-outline">Take Community Survey</a>
+      </div>
+      <p class="hero-note">
+        <strong>Scientific Honesty:</strong> Screening comparisons are based on tested parameters only
+        (microbial and heavy-metal tests are not covered). Survey analytics highlight statistical associations,
+        never medical diagnosis or proof of causation.
+      </p>
+    </div>
+
+    <aside class="hero-card" aria-label="AQUA LINK overview">
+      <div class="profile-showcase">
+        <img src="{{ url_for('static', filename='images/aqualink-logo.jpg') }}" alt="AQUA LINK Profile Emblem" class="profile-avatar">
+        <div>
+          <h2>Built for Everyday Use</h2>
+          <p class="muted-small">West Bengal Pilot Network</p>
+        </div>
+      </div>
+      <div class="snapshot-grid">
+        <div class="snapshot-item">
+          <span class="snapshot-label">Households</span>
+          <p class="muted-small">Screen tap, borewell, or filtered water against BIS limits.</p>
+        </div>
+        <div class="snapshot-item">
+          <span class="snapshot-label">Schools</span>
+          <p class="muted-small">Track dated water-point checks for tanks and coolers.</p>
+        </div>
+        <div class="snapshot-item">
+          <span class="snapshot-label">Farmers</span>
+          <p class="muted-small">Review salinity (TDS) and pH for irrigation suitability.</p>
+        </div>
+        <div class="snapshot-item">
+          <span class="snapshot-label">Researchers</span>
+          <p class="muted-small">Explore anonymised, location-linked water &amp; survey data.</p>
+        </div>
+      </div>
+      <div class="snapshot-footer">
+        <a href="{{ url_for('page_dashboard') }}">Open Live Dashboard &rarr;</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>How AQUA LINK Works</h2>
+      <p>Three integrated pillars designed for households, schools, farmers, and researchers.</p>
+    </div>
+    <div class="card-grid three-col">
+      <article class="card">
+        <span class="card-tag">01 · BIS IS 10500:2012 Engine</span>
+        <h3>Transparent Parameter Screening</h3>
+        <p>
+          Evaluates pH, TDS, Total Hardness, Calcium, Magnesium, Turbidity, Fluoride, and Nitrate against
+          official acceptable and permissible limits—while keeping Temperature as record-only and marking
+          untested parameters explicitly as <em>Not Tested</em>.
+        </p>
+      </article>
+      <article class="card">
+        <span class="card-tag">02 · Provenance Tracking</span>
+        <h3>Field, Lab &amp; Estimated Clarity</h3>
+        <p>
+          Every sample records whether values were <strong>Measured</strong>, <strong>Laboratory-Tested</strong>,
+          or <strong>Estimated</strong>, with per-parameter overrides when field kits are supplemented by lab assays.
+        </p>
+      </article>
+      <article class="card">
+        <span class="card-tag">03 · Privacy-First Surveys</span>
+        <h3>Exploratory Health Associations</h3>
+        <p>
+          Collects zero-PII community experiences linked to monitored zones. Groups smaller than 5 responses are
+          automatically suppressed, and statistical tests report associations without overclaiming causation.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <h2>BIS IS 10500:2012 Reference Thresholds</h2>
+      <p>Live configuration pulled from the backend engine.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="landing-bis-table">
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Unit</th>
+            <th>Acceptable Limit</th>
+            <th>Permissible Limit</th>
+            <th>Policy Rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="5" class="muted-cell">Loading BIS reference standards...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const res = await fetch("/api/meta");
+    if (!res.ok) return;
+    const data = await res.json();
+    const tbody = document.querySelector("#landing-bis-table tbody");
+    if (tbody && data.bis_standards) {
+      tbody.innerHTML = Object.values(data.bis_standards).map((s) => {
+        const acc = s.record_only ? "—" : (s.acceptable_min !== null ? `${s.acceptable_min}–${s.acceptable_max}` : `≤ ${s.acceptable_max}`);
+        const perm = s.record_only ? "No BIS limit" : (s.no_relaxation ? "No relaxation" : `≤ ${s.permissible_max}`);
+        return `<tr>
+          <td><strong>${escapeHtml(s.label)}</strong></td>
+          <td>${escapeHtml(s.unit || "—")}</td>
+          <td>${escapeHtml(acc)}</td>
+          <td>${escapeHtml(perm)}</td>
+          <td>${escapeHtml(s.rule_text)}</td>
+        </tr>`;
+      }).join("");
+    }
+  } catch (err) {
+    console.error("Failed to load landing snapshot:", err);
+  }
+});
+</script>
+{% endblock %}
